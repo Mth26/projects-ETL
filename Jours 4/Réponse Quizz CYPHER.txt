@@ -1,0 +1,29 @@
+1. Quelle différence entre CREATE et MERGE ?
+CREATE ça crée le nœud ou la relation directement, sans vérifier si ça existe déjà. Du coup si on l'appelle deux fois, on se retrouve avec des doublons. MERGE lui va d'abord checker si le pattern existe déjà, et si oui il le réutilise, sinon il le crée. C'est un peu comme un "crée si pas déjà là".
+
+2. Pourquoi Cypher est un langage déclaratif ?
+Parce qu'on dit ce qu'on veut comme résultat, mais on ne dit pas comment y arriver. C'est Neo4j qui se débrouille pour trouver le chemin optimal. Un peu comme SQL finalement, on décrit le résultat souhaité et le moteur fait le reste.
+
+3. Que signifie MATCH (a)-[:REL]->(b) ?
+On cherche tous les endroits dans le graphe où il y a un nœud a, relié à un nœud b, avec une relation de type REL. La flèche indique le sens de la relation, de a vers b. Les parenthèses c'est pour les nœuds et les crochets pour le type de relation.
+
+4. Quelle différence entre COUNT(*) et COUNT(DISTINCT) ?
+COUNT() compte tout, même les doublons. COUNT(DISTINCT) lui ne compte que les valeurs différentes. Par exemple si on a plusieurs fois le même utilisateur dans les résultats, COUNT() va le compter plusieurs fois alors que COUNT(DISTINCT user) ne le comptera qu'une seule fois.
+
+5. Pourquoi WITH est-il nécessaire ?
+WITH permet de passer les résultats d'une étape à l'autre dans une requête. C'est utile quand on veut par exemple filtrer après un COUNT ou faire un ORDER BY avant de continuer. Sans WITH on peut pas vraiment chaîner les opérations, la requête s'arrête là.
+
+6. Comment éviter les doublons dans un ETL graphe ?
+On utilise MERGE plutôt que CREATE, comme ça si le nœud existe déjà il est pas recréé. On peut aussi mettre des contraintes d'unicité sur certaines propriétés comme l'id, pour être sûr qu'on aura jamais deux nœuds identiques dans la base.
+
+7. Quelle différence entre relation SQL et relation graphe ?
+En SQL une relation c'est pas vraiment stockée, c'est plutôt reconstituée via des jointures avec des clés étrangères. Dans un graphe, la relation est vraiment un objet à part entière avec ses propres propriétés. Du coup les traversées sont beaucoup plus rapides surtout quand y'a beaucoup de niveaux, là où SQL galère avec des jointures en cascade.
+
+8. Pourquoi les graphes sont puissants pour la fraude ?
+Parce que la fraude c'est souvent des patterns cachés entre plusieurs entités, genre des comptes qui partagent la même adresse ou le même numéro de téléphone. Avec un graphe on peut traverser ces connexions facilement en quelques requêtes. En SQL faudrait faire plein de jointures imbriquées ce qui devient vite illisible et lent.
+
+9. Que fait DETACH DELETE ?
+Ca supprime un nœud et toutes ses relations en même temps. Si on fait juste DELETE sur un nœud qui a encore des relations, Neo4j renvoie une erreur. DETACH DELETE règle ça en supprimant tout d'un coup, donc c'est pratique pour nettoyer sans avoir à se soucier des relations qui restent.
+
+10. Pourquoi un graphe est plus naturel pour modéliser des réseaux ?
+Parce qu'un réseau c'est des entités connectées entre elles, et un graphe c'est exactement ça. On a pas besoin de tout mettre dans des tables et de créer des clés étrangères dans tous les sens pour représenter des connexions. Le modèle ressemble directement à la réalité, ce qui rend la conception plus intuitive et les requêtes plus lisibles.

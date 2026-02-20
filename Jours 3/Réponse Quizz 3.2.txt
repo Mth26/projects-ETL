@@ -1,0 +1,30 @@
+1. Pourquoi mesurer le taux de rejet est plus important que le nombre brut de lignes rejetées ?
+Parce que le nombre brut ça dépend du volume traité. Si t'as 100 lignes rejetées sur 1000 lignes c'est énorme (10%), mais 100 rejetées sur 1 million c'est rien du tout (0.01%). Le taux en pourcentage permet de comparer la qualité dans le temps même si le volume varie, c'est beaucoup plus parlant.
+
+2. Si le taux de rejet passe de 3 % à 18 % en une journée, quelles hypothèses peux-tu formuler ?
+Plusieurs trucs possibles : soit la source de données a changé (nouveau format, nouvelles règles côté producteur), soit y'a eu un bug dans le système qui génère les données, soit les règles de validation ont été modifiées dans le pipeline. Ça peut aussi être un problème ponctuel genre une panne ou une mise à jour qui s'est mal passée. En tout cas c'est clairement pas normal et faut investiguer vite.
+
+3. Quelle transformation Hop permet de calculer des agrégations comme AVG, COUNT ou MAX ?
+C'est "Group By" qui permet de faire ça. On groupe par certaines colonnes et on peut calculer des agrégations sur les autres colonnes, comme la moyenne, le total, le min/max, etc.
+
+4. Quelle différence entre COUNT(*) et COUNT(colonne) ?
+COUNT(*) compte toutes les lignes, même celles où y'a des valeurs NULL. COUNT(colonne) compte seulement les lignes où cette colonne a une valeur non-NULL. Du coup si t'as des données manquantes les deux vont pas donner le même résultat.
+
+5. Pourquoi un dashboard de qualité doit-il être historisé ?
+Pour voir l'évolution dans le temps et détecter des tendances ou des anomalies. Si le taux de rejet augmente progressivement c'est peut-être un signe que la qualité se dégrade. Sans historique on a juste une photo à l'instant T, on peut pas savoir si c'est normal ou pas. L'historique permet aussi de corréler avec des événements type déploiements ou changements de source.
+
+6. Quel est le risque d'utiliser uniquement la moyenne pour analyser total_amount ?
+La moyenne peut être complètement biaisée par des valeurs extrêmes. Si t'as 99 courses à 10€ et 1 course à 10000€, la moyenne va être super élevée alors que 99% des courses sont normales. Ça cache les outliers et donne une vision faussée de la réalité. Il vaut mieux regarder aussi la médiane, les quartiles, ou détecter les valeurs aberrantes.
+
+7. À partir de quel seuil une donnée devient-elle un problème ? Qui décide ce seuil ?
+C'est le métier qui définit les seuils normalement, parce qu'eux savent ce qui a du sens business. Par exemple pour les taxis ils peuvent dire "une course à plus de 500€ c'est suspect" ou "un taux de rejet au-dessus de 5% c'est critique". Le data engineer peut proposer des seuils techniques mais c'est vraiment le métier qui valide parce qu'ils connaissent le domaine.
+
+8. Quelle différence entre métrique descriptive et métrique d'alerte ?
+Une métrique descriptive c'est juste de l'info, genre "nombre moyen de courses par jour" ou "montant total". C'est pour comprendre et analyser.
+Une métrique d'alerte elle a un seuil défini, et si elle dépasse ce seuil ça déclenche une action ou une notification. Par exemple "taux de rejet > 10% = alerte critique". Elle sert à détecter les problèmes et réagir vite.
+
+9. Pourquoi exporter les métriques dans une table SQL peut être préférable à un CSV ?
+Parce qu'avec une table SQL on peut facilement faire des requêtes dessus, croiser avec d'autres données, et c'est plus simple à connecter à des outils de visualisation type Tableau ou PowerBI. Un CSV c'est statique, faut le recharger à chaque fois, c'est moins pratique pour des dashboards qui se mettent à jour automatiquement. En plus SQL gère mieux les gros volumes et l'historique.
+
+10. Si les données sont propres mais incohérentes d'un point de vue métier, le dashboard le détectera-t-il ? Pourquoi ?
+Ça dépend si les incohérences métier ont été traduites en règles dans le dashboard. Si on a défini des métriques comme "montant négatif" ou "durée de trajet impossible" alors oui ça va se voir. Mais si les incohérences sont plus subtiles, genre une course qui démarre et termine au même endroit mais avec un gros montant, le dashboard verra rien si on a pas prévu cette règle. Donc non, pas automatiquement, seulement si on a anticipé ces cas.

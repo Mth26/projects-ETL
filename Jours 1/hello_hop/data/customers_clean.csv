@@ -1,0 +1,4 @@
+id,name,email,country,email_domain,continent
+2,Jane Doe    ,jane@example.com     ,France,example.com,Europe 
+5,Lucie Dupont,lucie@dupont.fr      ,France,dupont.fr,Europe 
+1,John Doe    ,john@example.com     ,USA   ,example.com,America

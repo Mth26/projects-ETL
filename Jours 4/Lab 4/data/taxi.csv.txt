@@ -1,0 +1,5 @@
+driver_name,trip_id,pickup_zone,amount
+Alice,1001,Manhattan,25
+Bob,1002,Brooklyn,18
+Alice,1003,Queens,30
+Charlie,1004,Manhattan,22

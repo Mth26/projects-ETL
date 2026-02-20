@@ -1,0 +1,30 @@
+1. Quelle est la différence fondamentale entre une erreur de transformation et une ligne invalide métier ?
+Une erreur de transformation c'est quand le pipeline plante techniquement, genre une colonne qu'on essaie de convertir en nombre mais qui contient du texte, ça crash. Une ligne invalide métier elle est techniquement lisible, mais elle a pas de sens dans le contexte, par exemple un montant négatif ou une date de course dans le futur. L'une empêche le traitement, l'autre passe mais devrait pas.
+
+2. Pourquoi est-il dangereux de laisser passer des total_amount < 0 dans un pipeline de production ?
+Parce que ça va fausser toutes les analyses en aval, les moyennes, les totaux, les dashboards... Si quelqu'un prend des décisions basées sur ces chiffres il va se planter. Et le pire c'est que ça se voit pas forcément tout de suite, l'erreur peut se propager longtemps avant qu'on la détecte.
+
+3. Rejet technique vs rejet métier ?
+Un rejet technique c'est quand la donnée est illisible ou malformée, par exemple une ligne où il manque des colonnes ou un champ date qui contient "abc". Le pipeline peut pas la traiter.
+Un rejet métier c'est une donnée techniquement correcte mais qui viole une règle business, par exemple un trajet taxi avec une durée de 0 secondes ou un passager en négatif. La donnée est lisible mais n'a pas de sens.
+
+4. Pourquoi un pipeline doit-il être rejouable (idempotent) ?
+Parce que si le pipeline plante à mi-chemin, on doit pouvoir le relancer sans se retrouver avec des doublons ou des données corrompues. Un scénario concret : le pipeline traite 10 millions de lignes, il plante à 7 millions. Si il est pas idempotent, quand on relance on réinsère les 7 premiers millions en double et c'est le chaos.
+
+5. Que se passe-t-il si le schéma du CSV change ?
+Si une colonne est supprimée ou renommée, les transformations qui s'appuient dessus vont planter ou retourner des valeurs nulles sans prévenir. Pour anticiper ça dans Hop on peut ajouter une étape de validation du schéma en entrée, qui vérifie que toutes les colonnes attendues sont bien présentes avant de continuer le traitement. Comme ça on catch l'erreur tôt.
+
+6. Pourquoi séparer les flux "clean" et "rejected" plutôt que supprimer les lignes invalides ?
+Parce que si on supprime directement on perd l'info, on sait même plus combien de lignes ont été rejetées ni pourquoi. En gardant un flux rejected on peut analyser les erreurs, les corriger et retraiter les données plus tard. C'est aussi important pour l'audit et la traçabilité dans un contexte pro.
+
+7. Quelle transformation Hop permet de filtrer les lignes selon une condition logique ?
+C'est le "Filter rows", qui permet de définir une condition et de séparer les lignes en deux flux : celles qui matchent la condition et celles qui matchent pas. On peut ensuite router chaque flux vers une destination différente.
+
+8. Qui définit les règles de validation ?
+Les deux, clairement. Le métier définit ce qui a du sens business, genre "un montant ne peut pas être négatif" ou "une course doit durer au moins 1 minute". Le data engineer lui traduit ces règles en logique technique dans le pipeline et peut aussi ajouter des règles purement techniques comme la gestion des nulls ou des types. Sans le métier les règles sont incomplètes, sans le data engineer elles sont pas applicables.
+
+9. Pourquoi ajouter un processing_timestamp peut être stratégique ?
+Parce que ça permet de savoir exactement quand chaque ligne a été traitée. C'est utile pour débugger, pour rejouer seulement les données d'une certaine période, ou pour comparer plusieurs exécutions du pipeline. Dans un contexte où les données arrivent en continu c'est quasi indispensable pour la traçabilité.
+
+10. Si le pipeline traite 10 millions de lignes, quelle étape risque d'être la plus coûteuse ?
+Probablement les jointures ou les agrégations, parce qu'elles nécessitent de garder beaucoup de données en mémoire ou de faire des passages multiples sur les données. La lecture du fichier en entrée peut aussi être lente si le CSV est énorme, mais c'est surtout les opérations qui combinent ou regroupent les données qui vont faire exploser le temps de traitement.

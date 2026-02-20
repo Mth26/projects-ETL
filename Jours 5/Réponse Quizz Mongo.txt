@@ -1,0 +1,41 @@
+1. Quelle est la différence fondamentale entre modèle relationnel et modèle document ?
+Le modèle relationnel stocke les données dans des tables avec des lignes et colonnes, tout est structuré et normalisé. Le modèle document lui stocke les données sous forme de documents JSON/BSON, chaque document peut avoir sa propre structure et contenir des objets imbriqués. En gros, SQL c'est rigide et plat, MongoDB c'est flexible et hiérarchique.
+
+2. Que fait l'opérateur $group dans MongoDB ? À quoi correspond-il en SQL ?
+$group permet de regrouper les documents selon un critère et de calculer des agrégations dessus, comme la somme, la moyenne ou le comptage. Ça correspond au GROUP BY en SQL. Par exemple grouper les courses par chauffeur et calculer le total des montants pour chacun.
+
+3. Quelle différence entre $match et find() ?
+find() c'est pour faire une requête simple directement sur une collection et récupérer des documents. $match c'est un stage dans un pipeline d'agrégation, il filtre les documents avant de les passer aux étapes suivantes. En gros find() c'est standalone, $match s'utilise dans une chaîne de transformations avec aggregate().
+
+4. Pourquoi MongoDB n'impose pas de schéma strict ? Quels risques cela implique-t-il ?
+MongoDB est schema-less pour être flexible, chaque document peut avoir des champs différents. C'est pratique pour des données qui évoluent ou qui sont hétérogènes. Le risque c'est que sans validation, on peut insérer n'importe quoi, avoir des incohérences entre documents, et les applications doivent gérer tous les cas possibles. Ça peut vite devenir le bordel si on fait pas attention.
+
+5. Quelle est la différence entre embedding et referencing dans Mongo ?
+Embedding c'est quand on met les données liées directement dans le document principal, tout est imbriqué. Par exemple un client avec ses commandes directement dedans.
+Referencing c'est quand on stocke juste un ID qui pointe vers un autre document, comme une clé étrangère en SQL. Il faut ensuite faire un $lookup pour récupérer les données liées.
+Embedding c'est rapide pour la lecture mais peut faire des gros documents, referencing c'est plus normalisé mais nécessite des jointures.
+
+6. Que fait l'opérateur $lookup ? À quoi correspond-il en SQL ?
+$lookup permet de faire des jointures entre collections dans MongoDB. Ça correspond à un LEFT JOIN en SQL. On peut récupérer des documents d'une autre collection en se basant sur un champ commun. C'est moins performant que l'embedding mais parfois nécessaire quand les données sont vraiment séparées.
+
+7. Pourquoi Mongo est performant pour les données semi-structurées ?
+Parce qu'il stocke directement les documents au format JSON/BSON sans avoir besoin de les normaliser dans des tables. Les données imbriquées et les tableaux sont gérés nativement, pas besoin de faire des jointures pour reconstituer l'objet complet. En plus le schéma flexible permet de gérer facilement des structures qui varient d'un document à l'autre, ce qui serait galère en SQL.
+
+8. Quelle est la différence entre insertOne() et updateOne() ?
+insertOne() crée un nouveau document dans la collection. Si un document avec le même _id existe déjà, ça va échouer.
+updateOne() modifie un document existant selon un filtre. Si le document existe pas, par défaut il fait rien (sauf si on met l'option upsert à true, là il le crée).
+En gros insert = création, update = modification.
+
+9. Pourquoi l'indexation est-elle critique dans Mongo ? Comment créer un index ?
+Sans index, MongoDB doit scanner toute la collection pour trouver les documents, ce qui est très lent sur des gros volumes. L'index permet de retrouver les documents directement, comme un index dans un livre. Pour créer un index on fait :
+db.collection.createIndex({champ: 1})
+Le 1 c'est pour un index ascendant, -1 pour descendant. On peut aussi faire des index composés sur plusieurs champs.
+
+10. Dans quel cas MongoDB est moins adapté que Neo4j ?
+Quand les relations entre les données sont aussi importantes que les données elles-mêmes, genre pour des réseaux sociaux, de la détection de fraude, ou des recommandations basées sur des graphes. MongoDB peut faire des jointures avec $lookup mais c'est pas son point fort, alors que Neo4j est conçu spécifiquement pour traverser des relations complexes rapidement. Si ton use case c'est "ami d'ami d'ami qui a acheté ça", Neo4j sera beaucoup plus performant.
+
+🎓 Question bonus
+11. Si tu devais concevoir un système de recommandation Taxi, quel moteur utiliserais-tu : SQL ? Mongo ? Neo4j ? Pourquoi ?
+Je partirais sur Neo4j. Un système de recommandation taxi c'est beaucoup de relations : chauffeurs qui ont transporté des passagers, passagers qui vont aux mêmes endroits, zones populaires à certaines heures, chauffeurs avec des notes similaires, etc.
+Avec Neo4j on peut facilement faire des requêtes type "trouve-moi des chauffeurs similaires à celui-ci basé sur leurs trajets communs" ou "quels passagers vont souvent aux mêmes endroits que moi". Les traversées de graphe sont ultra rapides.
+SQL serait trop lent avec toutes les jointures nécessaires pour reconstituer ces relations complexes. Mongo pourrait gérer les données de base mais pour les recommandations basées sur des patterns relationnels c'est pas optimal. Neo4j est vraiment fait pour ça.

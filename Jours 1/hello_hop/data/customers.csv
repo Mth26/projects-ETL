@@ -1,0 +1,6 @@
+id,name,email,country
+1,John Doe,john@example.com,USA
+2,Jane Doe,jane@example.com,France
+3,,anonymous@example.com,Canada
+4,Mark Spencer,,UK
+5,Lucie Dupont,lucie@dupont.fr,France

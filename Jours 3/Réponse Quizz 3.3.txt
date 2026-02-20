@@ -1,0 +1,30 @@
+1. Quelle est la différence entre ERROR, WARNING et INFO dans les logs Hop ?
+ERROR c'est quand quelque chose a vraiment planté, le pipeline peut pas continuer normalement. WARNING c'est un truc suspect ou pas optimal mais qui bloque pas l'exécution, genre une valeur bizarre mais pas critique. INFO c'est juste de l'information pour suivre ce qui se passe, comme "début du traitement" ou "1000 lignes traitées". En gros : ERROR = problème grave, WARNING = attention, INFO = tout va bien.
+
+2. Pourquoi un pipeline qui "ne plante pas" peut quand même être défectueux ?
+Parce qu'il peut traiter les données sans erreur technique mais produire des résultats faux ou incomplets. Par exemple si une jointure rate et qu'on perd 50% des lignes sans message d'erreur, ou si une règle métier est mal codée et laisse passer des données invalides. Le pipeline tourne "bien" techniquement mais le résultat est pourri. C'est pour ça qu'il faut pas juste vérifier que ça plante pas, mais aussi que le résultat est cohérent.
+
+3. Comment identifier la transformation la plus lente dans un log ?
+On regarde les timestamps et les compteurs de lignes traitées par transformation. Celle qui prend beaucoup de temps entre son début et sa fin, ou qui traite un faible nombre de lignes par seconde, c'est souvent le goulot. Dans les logs Hop y'a aussi des infos sur le temps d'exécution par step normalement, donc on peut repérer directement celle qui consomme le plus de temps.
+
+4. Que signifie une chute soudaine du nombre de lignes traitées sans erreur explicite ?
+Ça veut dire qu'on a probablement perdu des données quelque part, soit à cause d'un filtre trop restrictif, soit d'une jointure qui matche pas, soit d'un problème dans la source. Le pipeline continue de tourner mais traite beaucoup moins de lignes que d'habitude. C'est un signal d'alerte même si techniquement y'a pas d'erreur, faut investiguer pourquoi on a moins de données.
+
+5. Pourquoi les logs sont-ils indispensables dans un traitement nocturne automatisé ?
+Parce qu'il y a personne pour surveiller en temps réel. Si le pipeline plante à 3h du matin, les logs sont le seul moyen de comprendre ce qui s'est passé quand on arrive le lendemain. Sans logs on est aveugle, on sait même pas à quelle étape ça a foiré ni pourquoi. C'est aussi utile pour vérifier que tout s'est bien passé même quand y'a pas eu d'erreur visible.
+
+6. Quelle différence entre un log système et un audit métier ?
+Un log système c'est technique : temps d'exécution, erreurs, nombre de lignes, performances. C'est pour le data engineer qui doit maintenir le pipeline.
+Un audit métier c'est orienté business : combien de courses invalides, quel montant total traité, quelles règles ont été violées. C'est pour le métier qui veut savoir si les données font sens et respectent les règles business. Les deux se complètent mais s'adressent à des publics différents.
+
+7. Pourquoi simuler volontairement une erreur est une bonne pratique pédagogique ?
+Parce que ça permet de voir comment le pipeline réagit et comment les logs se comportent en situation de crise. On apprend à lire les messages d'erreur, à identifier où ça plante, et à comprendre la chaîne de causalité. En conditions réelles on stresse moins parce qu'on a déjà vu ce genre d'erreur en simulation. C'est comme un exercice incendie, ça prépare aux vrais problèmes.
+
+8. Comment détecter un goulot d'étranglement dans un pipeline ?
+On analyse les logs pour voir quelle étape prend le plus de temps ou traite le moins de lignes par seconde. Si une transformation est beaucoup plus lente que les autres, c'est elle qui ralentit tout le pipeline. On peut aussi regarder la consommation CPU et mémoire, si une étape fait exploser les ressources c'est probablement le bottleneck.
+
+9. Pourquoi centraliser les logs est recommandé dans une architecture réelle ?
+Parce que dans un système distribué t'as plein de machines et de services différents. Si chaque log est stocké localement c'est ingérable, faut se connecter partout pour chercher l'info. Avec une centralisation type ELK ou Splunk, tous les logs arrivent au même endroit, on peut tout chercher d'un coup et corréler les événements entre différents systèmes. Ça facilite énormément le debug et le monitoring.
+
+10. Si un pipeline échoue à 2h du matin, quelles informations minimales doivent apparaître dans l'audit ?
+Au minimum : l'heure exacte de l'échec, quelle étape a planté, le message d'erreur complet, combien de lignes avaient été traitées avant l'échec, et idéalement un identifiant d'exécution pour retrouver tous les logs liés. Si possible aussi : la cause probable (fichier manquant, timeout, données invalides) et ce qui a déjà été committé en base pour savoir si faut rollback ou non.
